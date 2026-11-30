@@ -12,7 +12,8 @@
     "db:reset": "tsx src/server/db/reset-cli.ts",
     "start:demo": "npm run build && tsx src/server/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/server/__tests__/dev2/*.test.ts",
+    "test": "tsx --test src/server/__tests__/dev2/*.test.ts src/server/__tests__/dev3/*.test.ts",
+    "test:dev3": "tsx --test src/server/__tests__/dev3/*.test.ts",
     "test:unit": "tsx --test src/server/__tests__/dev2/unit.*.test.ts",
     "test:regression": "tsx --test src/server/__tests__/dev2/regression.*.test.ts"
   },

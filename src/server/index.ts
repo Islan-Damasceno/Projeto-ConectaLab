@@ -4,7 +4,7 @@ import websocket from '@fastify/websocket';
 import fastifyStatic from '@fastify/static';
 import fs from 'node:fs';
 import path from 'node:path';
-import { initDatabase } from './db/connection.js';
+import { initDatabase, db } from './db/connection.js';
 import { registerWsConnection } from './ws/broker.js';
 import { startTtlWorker } from './workers/ttl-worker.js';
 import { authRoutes } from './routes/auth.routes.js';
@@ -35,6 +35,22 @@ async function bootstrapServer() {
 
   // 2. Habilita CORS e WebSockets na mesma porta HTTP
   await app.register(cors, { origin: true });
+
+  // O cliente (api.ts) envia sempre `Content-Type: application/json`, inclusive em POSTs sem corpo
+  // (unlock, return-unlock, master-unlock). O parser padrão do Fastify rejeita isso com 400;
+  // aqui um corpo vazio vira `{}`.
+  app.removeContentTypeParser('application/json');
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
+    const text = typeof body === 'string' ? body : body.toString('utf-8');
+    if (text.trim() === '') return done(null, {});
+    try {
+      done(null, JSON.parse(text));
+    } catch {
+      const err = new Error('JSON inválido no corpo da requisição.') as Error & { statusCode: number };
+      err.statusCode = 400;
+      done(err, undefined);
+    }
+  });
   await app.register(websocket);
 
   // 3. Endpoint WebSocket Real-Time (/ws)
@@ -78,7 +94,23 @@ async function bootstrapServer() {
   // 6. Inicia Worker de Expiração de Reservas (TTL - RF16)
   startTtlWorker();
 
-  // TODO: [BE2-01] Dev 3 pode adicionar middlewares de autenticação ou healthcheck adicional aqui.
+  // 7. Healthcheck (BE2-01): confirma que servidor e banco estão no ar (teste rápido do túnel antes da demo)
+  app.get('/api/health', async (_req, reply) => {
+    try {
+      db.prepare('SELECT 1').get();
+      return {
+        status: 'ok',
+        database: 'ok',
+        uptimeSeconds: Math.round(process.uptime()),
+        timestamp: new Date().toISOString(),
+      };
+    } catch {
+      return reply
+        .status(503)
+        .send({ status: 'error', database: 'unavailable', timestamp: new Date().toISOString() });
+    }
+  });
+
   await app.listen({ port: PORT, host: HOST });
   console.log(`\n🚀 [ConectaLab Server] Rodando em http://localhost:${PORT}`);
   console.log(`🔌 [WebSocket Broker] Escutando em ws://localhost:${PORT}/ws`);
