@@ -35,10 +35,13 @@ function DevNavigationBanner() {
   );
 }
 
+// Altura da barra de desenvolvimento (ela só aparece em `npm run dev:client`)
+document.documentElement.style.setProperty('--devbar-h', import.meta.env.DEV ? '2.5rem' : '0px');
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <DevNavigationBanner />
+      {import.meta.env.DEV && <DevNavigationBanner />}
       <Routes>
         <Route path="/" element={<Navigate to="/app/login" replace />} />
         <Route path="/app" element={<Navigate to="/app/login" replace />} />

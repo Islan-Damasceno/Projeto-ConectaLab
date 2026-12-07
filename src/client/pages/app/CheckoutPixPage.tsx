@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Timer, Zap } from 'lucide-react';
-import { api } from '../../lib/api.js';
+import { api, isNotFoundError, logout } from '../../lib/api.js';
 import { useConectaWs } from '../../lib/ws-client.js';
 import { AppHeader } from '../../components/AppHeader.js';
 import { ItemIcon } from '../../components/ItemIcon.js';
@@ -43,24 +43,47 @@ export function CheckoutPixPage() {
     if (rentalId) navigate(`/app/rental/${rentalId}`, { replace: true });
   }, [navigate, rentalId]);
 
-  React.useEffect(() => {
+  const loadDetails = React.useCallback(() => {
     if (!rentalId) return;
     api
       .getRentalDetails(rentalId)
       .then((res) => {
+        if (res.rental.status === 'CANCELLED') {
+          setRental(res.rental);
+          setError('A reserva expirou. Escolha o objeto de novo.');
+          return;
+        }
         // Já pago? Não tem o que fazer aqui: vai para a locação.
         if (res.rental.status !== 'AWAITING_PAYMENT') return goToRental();
         setRental(res.rental);
         setPayment(res.payment);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Reserva não encontrada.'));
-  }, [rentalId, goToRental]);
+      .catch((err) => {
+        // A demonstração foi recomeçada e esta reserva não existe mais: volta ao início
+        if (isNotFoundError(err)) {
+          logout();
+          navigate('/app/login', { replace: true });
+          return;
+        }
+        setError(err instanceof Error ? err.message : 'Reserva não encontrada.');
+      });
+  }, [rentalId, goToRental, navigate]);
+
+  React.useEffect(() => {
+    loadDetails();
+  }, [loadDetails]);
 
   // O banco confirmou (em outra aba, ou o backend real avisou)
   useConectaWs({
     clientType: 'STUDENT',
     userId: rental?.userId,
     onEvent: (envelope) => {
+      // A porta desta reserva mudou por fora (ex.: "Recomeçar demo"): confere de novo
+      if (envelope.event === 'CATALOG_STOCK_UPDATED') {
+        const payload = envelope.payload as { door: { id: string; status: string } };
+        if (rental && payload.door.id === rental.doorId && payload.door.status === 'AVAILABLE') loadDetails();
+        return;
+      }
       if (envelope.event !== 'RENTAL_STATUS_UPDATED') return;
       const payload = envelope.payload as { rentalId: string; status: string };
       if (payload.rentalId !== rentalId) return;
@@ -98,7 +121,7 @@ export function CheckoutPixPage() {
   };
 
   return (
-    <main className="flex min-h-[calc(100vh-2.5rem)] flex-col">
+    <main className="flex min-h-[calc(100dvh-var(--devbar-h,0px))] flex-col">
       {/* Parte de cima: verde */}
       <div className="mx-auto w-full max-w-md px-5 pb-10 pt-5">
         <AppHeader />

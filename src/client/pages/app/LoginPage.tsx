@@ -9,15 +9,19 @@ import { Button, Card, Tag, TextField } from '../../components/ui.js';
  * Card FE-01.1 (Dev 1 - Frontend)
  *
  * - Mobile-first, no estilo do crachá (fundo verde + cartão creme).
- * - Valida no próprio celular o domínio @faculdade.edu.br / @aluno.faculdade.edu.br.
+ * - Valida no próprio celular o e-mail da UFABC (@aluno.ufabc.edu.br ou @ufabc.edu.br)
+ *   e o RA no padrão da UFABC: 11 dígitos, "11" + ano de ingresso + 5 dígitos.
  * - Botões de preenchimento rápido para a demonstração na feira.
  */
 
-const INSTITUTIONAL_EMAIL = /^[^\s@]+@(aluno\.)?faculdade\.edu\.br$/i;
+const INSTITUTIONAL_EMAIL = /^[^\s@]+@(aluno\.)?ufabc\.edu\.br$/i;
+
+/** RA da UFABC: "11" + ano de ingresso (20xx) + 5 dígitos. Ex.: 11202412345 */
+const UFABC_RA = /^11(20\d{2})\d{5}$/;
 
 const DEMO_USERS = [
-  { name: 'Lucas Andrade', ra: '20261045', email: 'lucas.andrade@faculdade.edu.br' },
-  { name: 'Beatriz Silva', ra: '20262089', email: 'beatriz.silva@faculdade.edu.br' },
+  { name: 'Lucas Andrade', ra: '11202410457', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+  { name: 'Beatriz Silva', ra: '11202308921', email: 'beatriz.silva@aluno.ufabc.edu.br' },
 ];
 
 type FieldErrors = Partial<Record<'name' | 'ra' | 'email', string>>;
@@ -25,9 +29,9 @@ type FieldErrors = Partial<Record<'name' | 'ra' | 'email', string>>;
 function validate(name: string, ra: string, email: string): FieldErrors {
   const errors: FieldErrors = {};
   if (name.trim().length < 3) errors.name = 'Digite seu nome completo.';
-  if (!/^\d{6,12}$/.test(ra.trim())) errors.ra = 'O RA tem só números (6 a 12 dígitos).';
+  if (!UFABC_RA.test(ra.trim())) errors.ra = 'O RA tem 11 números e começa com 11 + ano de ingresso (ex.: 11202412345).';
   if (!INSTITUTIONAL_EMAIL.test(email.trim())) {
-    errors.email = 'Use seu e-mail da faculdade (@faculdade.edu.br).';
+    errors.email = 'Use seu e-mail da UFABC (nome.sobrenome@aluno.ufabc.edu.br).';
   }
   return errors;
 }
@@ -68,7 +72,7 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-2.5rem)] w-full max-w-md flex-col px-5 pb-8 pt-6">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--devbar-h,0px))] w-full max-w-md flex-col px-5 pb-8 pt-6">
       {/* Cabeçalho no estilo editorial: logo pequeno + ajuda em cima, nome gigante na largura toda */}
       <header>
         <div className="flex items-center justify-between">
@@ -86,7 +90,7 @@ export function LoginPage() {
       <Card>
         <Tag>Acesso institucional</Tag>
         <h1 className="mt-4 text-4xl text-conecta-deep">Entrar</h1>
-        <p className="mt-1 text-conecta-deep/70">Use seu e-mail da faculdade. Leva menos de 1 minuto.</p>
+        <p className="mt-1 text-conecta-deep/70">Use seu e-mail da UFABC. Leva menos de 1 minuto.</p>
 
         {error && (
           <div role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-800">
@@ -107,7 +111,8 @@ export function LoginPage() {
             label="RA"
             value={ra}
             onChange={(e) => setRa(e.target.value.replace(/\D/g, ''))}
-            placeholder="Ex.: 20261045"
+            placeholder="Ex.: 11202412345"
+            maxLength={11}
             inputMode="numeric"
             error={fieldErrors.ra}
           />
@@ -116,7 +121,7 @@ export function LoginPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="seu.nome@faculdade.edu.br"
+            placeholder="nome.sobrenome@aluno.ufabc.edu.br"
             autoComplete="email"
             autoCapitalize="none"
             error={fieldErrors.email}

@@ -195,7 +195,7 @@ describe('Card BE1-03 — Rotas de Armários e Catálogo (RF02, RF11, RF14, RN01
        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       rentalId,
-      'usr-student-01', // Lucas Andrade (RA: 20261045)
+      'usr-student-01', // Lucas Andrade (RA: 11202410457)
       'locker-bloco-b',
       'door-b-02',
       'itm-02',
@@ -228,7 +228,7 @@ describe('Card BE1-03 — Rotas de Armários e Catálogo (RF02, RF11, RF14, RN01
     assert.equal(occupiedDoor.status, 'OCCUPIED_RENTED');
     assert.equal(occupiedDoor.currentRentalId, rentalId);
     assert.equal(occupiedDoor.currentOccupantName, 'Lucas Andrade');
-    assert.equal(occupiedDoor.currentOccupantRa, '20261045');
+    assert.equal(occupiedDoor.currentOccupantRa, '11202410457');
     assert.equal(occupiedDoor.expectedReturnAt, expectedReturnAt);
 
     // Demais portas continuam sem ocupante vinculado

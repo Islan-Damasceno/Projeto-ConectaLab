@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, DoorOpen, Lock, PackageCheck, Unlock } from 'lucide-react';
-import { api } from '../../lib/api.js';
+import { api, isNotFoundError, logout } from '../../lib/api.js';
 import { useConectaWs } from '../../lib/ws-client.js';
 import { AppHeader } from '../../components/AppHeader.js';
 import { ItemIcon } from '../../components/ItemIcon.js';
@@ -80,9 +80,15 @@ export function ActiveRentalPage() {
       setRental(res.rental);
       if (res.rental.status !== 'PAID_READY_FOR_PICKUP') setDoorUnlocked(false);
     } catch (err) {
+      // A demonstração foi recomeçada e esta locação não existe mais: volta ao início
+      if (isNotFoundError(err)) {
+        logout();
+        navigate('/app/login', { replace: true });
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Locação não encontrada.');
     }
-  }, [rentalId]);
+  }, [rentalId, navigate]);
 
   React.useEffect(() => {
     void loadDetails();
@@ -93,9 +99,15 @@ export function ActiveRentalPage() {
     clientType: 'STUDENT',
     userId: rental?.userId,
     onEvent: (envelope) => {
-      if (envelope.event !== 'RENTAL_STATUS_UPDATED') return;
-      const payload = envelope.payload as { rentalId: string };
-      if (payload.rentalId === rentalId) void loadDetails();
+      if (envelope.event === 'RENTAL_STATUS_UPDATED') {
+        const payload = envelope.payload as { rentalId: string };
+        if (payload.rentalId === rentalId) void loadDetails();
+      }
+      // A porta desta locação mudou por fora (ex.: "Recomeçar demo"): confere de novo
+      if (envelope.event === 'CATALOG_STOCK_UPDATED') {
+        const payload = envelope.payload as { door: { id: string } };
+        if (rental && payload.door.id === rental.doorId) void loadDetails();
+      }
     },
   });
 
@@ -126,6 +138,18 @@ export function ActiveRentalPage() {
     });
 
   const handleReturn = () => run(() => api.returnUnlockRental(rentalId!));
+
+  // Fim do teste: zera a demonstração (todas as portas livres, nenhuma locação) e volta ao login
+  const handleRestartDemo = async () => {
+    setBusy(true);
+    try {
+      await api.adminResetDemo();
+    } catch {
+      // mesmo se o servidor não responder, a sessão local é encerrada
+    }
+    logout();
+    navigate('/app/login', { replace: true });
+  };
 
   if (!rental || !stage || stage === 'UNPAID') {
     return (
@@ -163,7 +187,7 @@ export function ActiveRentalPage() {
   };
 
   return (
-    <main className="flex min-h-[calc(100vh-2.5rem)] flex-col">
+    <main className="flex min-h-[calc(100dvh-var(--devbar-h,0px))] flex-col">
       {/* Parte de cima: verde */}
       <div className="mx-auto w-full max-w-md px-5 pb-10 pt-5">
         <AppHeader />
@@ -313,6 +337,12 @@ export function ActiveRentalPage() {
               <Button size="lg" fullWidth onClick={() => navigate('/app/catalog')} className="mt-8">
                 Alugar outro objeto
               </Button>
+              <Button variant="outline" size="lg" fullWidth loading={busy} onClick={handleRestartDemo} className="mt-3">
+                Recomeçar demonstração
+              </Button>
+              <p className="mt-2 text-center text-xs text-conecta-deep/50">
+                Libera todas as portas e volta para o login, para o próximo teste.
+              </p>
             </>
           )}
 

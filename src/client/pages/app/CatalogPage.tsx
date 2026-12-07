@@ -118,7 +118,7 @@ export function CatalogPage() {
   const availableCount = doors.filter((d) => d.status === 'AVAILABLE').length;
 
   return (
-    <main className="flex min-h-[calc(100vh-2.5rem)] flex-col">
+    <main className="flex min-h-[calc(100dvh-var(--devbar-h,0px))] flex-col">
       {/* Parte de cima: verde */}
       <div className="mx-auto w-full max-w-md px-5 pb-10 pt-5">
         <AppHeader />
