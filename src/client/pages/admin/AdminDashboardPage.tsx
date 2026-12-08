@@ -54,10 +54,7 @@ export function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">ConectaLab Admin — Gestão de Operações e Portas</h1>
-          <p className="text-xs text-slate-400">
-            TODO [FE-05]: Completar dashboard administrativo (RF14, RF15, RF16, RF17).
-          </p>
-        </div>
+                  </div>
         <button
           onClick={handleResetDemo}
           className="px-4 py-2 rounded bg-rose-500/20 border border-rose-500 text-rose-200 text-sm font-bold"

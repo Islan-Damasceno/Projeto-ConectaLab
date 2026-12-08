@@ -86,8 +86,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       url: '/api/auth/quick-login',
       payload: {
         name: 'Lucas Andrade',
-        ra: '20261045',
-        email: 'lucas.andrade@faculdade.edu.br',
+        ra: '11202410457',
+        email: 'lucas.andrade@aluno.ufabc.edu.br',
       },
     });
     const elapsedMs = performance.now() - startMs;
@@ -101,8 +101,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     const body = response.json() as QuickLoginResponse;
     assert.equal(body.user.id, 'usr-student-01');
     assert.equal(body.user.name, 'Lucas Andrade');
-    assert.equal(body.user.ra, '20261045');
-    assert.equal(body.user.email, 'lucas.andrade@faculdade.edu.br');
+    assert.equal(body.user.ra, '11202410457');
+    assert.equal(body.user.email, 'lucas.andrade@aluno.ufabc.edu.br');
     assert.equal(body.user.role, 'STUDENT');
     assert.equal(body.user.createdAt, seedRowBefore.created_at);
     assert.equal(body.activeRentalId, null);
@@ -111,19 +111,19 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     assert.ok(decoded, 'Token JWT retornado deve ter assinatura HS256 válida');
     assert.equal(decoded.userId, 'usr-student-01');
     assert.equal(decoded.sub, 'usr-student-01');
-    assert.equal(decoded.email, 'lucas.andrade@faculdade.edu.br');
-    assert.equal(decoded.ra, '20261045');
+    assert.equal(decoded.email, 'lucas.andrade@aluno.ufabc.edu.br');
+    assert.equal(decoded.ra, '11202410457');
     assert.equal(decoded.role, 'STUDENT');
   });
 
-  it('realiza cadastro automático (upsert) de novo aluno @aluno.faculdade.edu.br normalizando maiúsculas e espaços', async () => {
+  it('realiza cadastro automático (upsert) de novo aluno @aluno.ufabc.edu.br normalizando maiúsculas e espaços', async () => {
     const response = await app.inject({
       method: 'POST',
       url: '/api/auth/quick-login',
       payload: {
         name: '  Camila Ferreira  ',
         ra: '  20268877  ',
-        email: '  NOVO.ALUNO@ALUNO.FACULDADE.EDU.BR  ',
+        email: '  NOVO.ALUNO@ALUNO.UFABC.EDU.BR  ',
       },
     });
 
@@ -133,7 +133,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     assert.match(body.user.id, /^usr-[a-f0-9]{10}$/);
     assert.equal(body.user.name, 'Camila Ferreira');
     assert.equal(body.user.ra, '20268877');
-    assert.equal(body.user.email, 'novo.aluno@aluno.faculdade.edu.br');
+    assert.equal(body.user.email, 'novo.aluno@aluno.ufabc.edu.br');
     assert.equal(body.user.role, 'STUDENT');
     assert.equal(body.activeRentalId, null);
 
@@ -144,7 +144,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       .get(body.user.id) as DbUserVerifyRow | undefined;
 
     assert.ok(persisted, 'Novo aluno deve estar persistido na tabela users');
-    assert.equal(persisted.email, 'novo.aluno@aluno.faculdade.edu.br');
+    assert.equal(persisted.email, 'novo.aluno@aluno.ufabc.edu.br');
     assert.equal(persisted.name, 'Camila Ferreira');
     assert.equal(persisted.ra, '20268877');
     assert.equal(persisted.role, 'STUDENT');
@@ -156,7 +156,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       payload: {
         name: 'Camila F. Santos',
         ra: '20268878',
-        email: 'Novo.Aluno@aluno.faculdade.edu.br',
+        email: 'Novo.Aluno@aluno.ufabc.edu.br',
       },
     });
 
@@ -169,7 +169,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
   });
 
   it('recusa com 403 o login rápido de conta ADMIN, sem emitir token nem alterar o cadastro', async () => {
-    for (const email of ['mariana.admin@faculdade.edu.br', '  MARIANA.ADMIN@FACULDADE.EDU.BR ']) {
+    for (const email of ['mariana.costa@ufabc.edu.br', '  MARIANA.COSTA@UFABC.EDU.BR ']) {
       const response = await app.inject({
         method: 'POST',
         url: '/api/auth/quick-login',
@@ -192,7 +192,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     const atLimit = await app.inject({
       method: 'POST',
       url: '/api/auth/quick-login',
-      payload: { name: 'N'.repeat(120), ra: 'R'.repeat(30), email: 'limite.exato@faculdade.edu.br' },
+      payload: { name: 'N'.repeat(120), ra: 'R'.repeat(30), email: 'limite.exato@ufabc.edu.br' },
     });
     assert.equal(atLimit.statusCode, 200);
 
@@ -201,9 +201,9 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     ).total;
 
     const overLimit = [
-      { name: 'N'.repeat(121), ra: '20260001', email: 'nome.longo@faculdade.edu.br' },
-      { name: 'Ra Longo', ra: 'R'.repeat(31), email: 'ra.longo@faculdade.edu.br' },
-      { name: 'Lucas Andrade', ra: 'R'.repeat(200_000), email: 'lucas.andrade@faculdade.edu.br' },
+      { name: 'N'.repeat(121), ra: '20260001', email: 'nome.longo@ufabc.edu.br' },
+      { name: 'Ra Longo', ra: 'R'.repeat(31), email: 'ra.longo@ufabc.edu.br' },
+      { name: 'Lucas Andrade', ra: 'R'.repeat(200_000), email: 'lucas.andrade@aluno.ufabc.edu.br' },
     ];
     for (const payload of overLimit) {
       const response = await app.inject({ method: 'POST', url: '/api/auth/quick-login', payload });
@@ -219,11 +219,11 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     const lucas = db.prepare('SELECT ra FROM users WHERE id = ?').get('usr-student-01') as {
       ra: string;
     };
-    assert.equal(lucas.ra, '20261045');
+    assert.equal(lucas.ra, '11202410457');
   });
 
   it('aceita e-mail institucional de até 254 caracteres e recusa a partir de 255', async () => {
-    const domain = '@faculdade.edu.br';
+    const domain = '@ufabc.edu.br';
     const at254 = `${'a'.repeat(254 - domain.length)}${domain}`;
     const at255 = `${'a'.repeat(255 - domain.length)}${domain}`;
 
@@ -247,10 +247,10 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
     const invalidEmails: unknown[] = [
       'lucas.andrade@gmail.com',
       'estudante@hotmail.com',
-      'ataque@malicious-faculdade.edu.br',
-      'phishing@faculdade.edu.br.evil.com',
-      '@faculdade.edu.br',
-      '@aluno.faculdade.edu.br',
+      'ataque@malicious-ufabc.edu.br',
+      'phishing@ufabc.edu.br.evil.com',
+      '@ufabc.edu.br',
+      '@aluno.ufabc.edu.br',
       '',
       '   ',
       undefined,
@@ -281,7 +281,7 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       assert.equal(body.error, 'INVALID_INSTITUTIONAL_EMAIL');
       assert.equal(
         body.message,
-        'Use seu e-mail institucional (@faculdade.edu.br ou @aluno.faculdade.edu.br) para acessar os armários do campus.',
+        'Use seu e-mail institucional da UFABC (@aluno.ufabc.edu.br) para acessar os armários do campus.',
       );
     }
 
@@ -293,13 +293,13 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
 
   it('rejeita HTTP 400 INVALID_LOGIN_INPUT quando name ou ra estão em branco', async () => {
     const invalidPayloads = [
-      { name: '', ra: '20261045', email: 'lucas.andrade@faculdade.edu.br' },
-      { name: '    ', ra: '20261045', email: 'lucas.andrade@faculdade.edu.br' },
-      { name: 'Lucas Andrade', ra: '', email: 'lucas.andrade@faculdade.edu.br' },
-      { name: 'Lucas Andrade', ra: '   ', email: 'lucas.andrade@faculdade.edu.br' },
-      { name: '   ', ra: '   ', email: 'lucas.andrade@faculdade.edu.br' },
-      { ra: '20261045', email: 'lucas.andrade@faculdade.edu.br' },
-      { name: 'Lucas Andrade', email: 'lucas.andrade@faculdade.edu.br' },
+      { name: '', ra: '11202410457', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { name: '    ', ra: '11202410457', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { name: 'Lucas Andrade', ra: '', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { name: 'Lucas Andrade', ra: '   ', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { name: '   ', ra: '   ', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { ra: '11202410457', email: 'lucas.andrade@aluno.ufabc.edu.br' },
+      { name: 'Lucas Andrade', email: 'lucas.andrade@aluno.ufabc.edu.br' },
     ];
 
     for (const payload of invalidPayloads) {
@@ -344,8 +344,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
         url: '/api/auth/quick-login',
         payload: {
           name: 'Lucas Andrade',
-          ra: '20261045',
-          email: 'lucas.andrade@faculdade.edu.br',
+          ra: '11202410457',
+          email: 'lucas.andrade@aluno.ufabc.edu.br',
         },
       });
 
@@ -372,8 +372,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       url: '/api/auth/quick-login',
       payload: {
         name: 'Lucas Andrade',
-        ra: '20261045',
-        email: 'lucas.andrade@faculdade.edu.br',
+        ra: '11202410457',
+        email: 'lucas.andrade@aluno.ufabc.edu.br',
       },
     });
     assert.equal(expiredRes.statusCode, 200);
@@ -410,8 +410,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       url: '/api/auth/quick-login',
       payload: {
         name: 'Lucas Andrade',
-        ra: '20261045',
-        email: 'lucas.andrade@faculdade.edu.br',
+        ra: '11202410457',
+        email: 'lucas.andrade@aluno.ufabc.edu.br',
       },
     });
     assert.equal(finishedRes.statusCode, 200);
@@ -442,8 +442,8 @@ describe('BE1-02 — POST /api/auth/quick-login (RF01, RNF05)', () => {
       url: '/api/auth/quick-login',
       payload: {
         name: 'Lucas Andrade',
-        ra: '20261045',
-        email: 'lucas.andrade@faculdade.edu.br',
+        ra: '11202410457',
+        email: 'lucas.andrade@aluno.ufabc.edu.br',
       },
     });
     assert.equal(latestActiveRes.statusCode, 200);

@@ -143,14 +143,14 @@ describe('BE1-01 — Persistência SQLite (WAL Mode), Constraints e Auth Helper'
   });
 
   it('valida domínios institucionais corretamente (RF01)', () => {
-    assert.equal(isValidInstitutionalEmail('lucas.andrade@faculdade.edu.br'), true);
-    assert.equal(isValidInstitutionalEmail('BEATRIZ.SILVA@ALUNO.FACULDADE.EDU.BR'), true);
-    assert.equal(isValidInstitutionalEmail('  aluno_01+lab@faculdade.edu.br  '), true);
+    assert.equal(isValidInstitutionalEmail('lucas.andrade@aluno.ufabc.edu.br'), true);
+    assert.equal(isValidInstitutionalEmail('BEATRIZ.SILVA@ALUNO.UFABC.EDU.BR'), true);
+    assert.equal(isValidInstitutionalEmail('  aluno_01+lab@ufabc.edu.br  '), true);
 
     assert.equal(isValidInstitutionalEmail('lucas@gmail.com'), false);
-    assert.equal(isValidInstitutionalEmail('@faculdade.edu.br'), false);
-    assert.equal(isValidInstitutionalEmail('lucas@fake-faculdade.edu.br'), false);
-    assert.equal(isValidInstitutionalEmail('lucas@faculdade.edu.br.attacker.com'), false);
+    assert.equal(isValidInstitutionalEmail('@ufabc.edu.br'), false);
+    assert.equal(isValidInstitutionalEmail('lucas@fake-ufabc.edu.br'), false);
+    assert.equal(isValidInstitutionalEmail('lucas@ufabc.edu.br.attacker.com'), false);
     assert.equal(isValidInstitutionalEmail(''), false);
   });
 
@@ -158,8 +158,8 @@ describe('BE1-01 — Persistência SQLite (WAL Mode), Constraints e Auth Helper'
     const tokenLucas = signAuthToken({
       id: 'usr-student-01',
       name: 'Lucas Andrade',
-      ra: '20261045',
-      email: 'lucas.andrade@faculdade.edu.br',
+      ra: '11202410457',
+      email: 'lucas.andrade@aluno.ufabc.edu.br',
       role: 'STUDENT',
     });
 
@@ -243,7 +243,7 @@ describe('BE1-01 — Persistência SQLite (WAL Mode), Constraints e Auth Helper'
         id: 'usr-nao-existe',
         name: 'Usuário Removido',
         ra: '00000000',
-        email: 'removido@faculdade.edu.br',
+        email: 'removido@ufabc.edu.br',
         role: 'STUDENT',
       });
       const resGhost = await app.inject({
@@ -264,7 +264,7 @@ describe('BE1-01 — Persistência SQLite (WAL Mode), Constraints e Auth Helper'
       JSON.stringify({
         sub: 'usr-admin-01',
         userId: 'usr-admin-01',
-        email: 'mariana.admin@faculdade.edu.br',
+        email: 'mariana.costa@ufabc.edu.br',
         ra: 'ADM001',
         role: 'ADMIN',
         iat: 1793299386,

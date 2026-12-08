@@ -327,6 +327,15 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
    */
   app.post('/api/admin/demo/reset', async (_request, reply) => {
     resetDatabaseWithSeeds();
+
+    // Avisa todas as telas (celulares, simulador e admin) para recarregarem as portas na hora:
+    // depois do reset nenhuma porta aparece mais como alugada.
+    const doorRows = db.prepare('SELECT id, locker_id FROM doors').all() as { id: string; locker_id: string }[];
+    for (const row of doorRows) {
+      const door = loadDoor(row.id);
+      if (door) broadcastCatalogStockUpdated({ lockerId: row.locker_id, door });
+    }
+
     return reply.status(200).send({
       success: true,
       message: 'Banco de dados restaurado para o estado inicial da demonstração.',

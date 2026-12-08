@@ -25,16 +25,16 @@ describe('BE1-04 & BE1-05 — Reservas Atômicas, PIX Mock, Prorrogação e Vist
   const tokenStudent1 = signAuthToken({
     id: 'usr-student-01',
     name: 'Lucas Andrade',
-    ra: '20261045',
-    email: 'lucas.andrade@faculdade.edu.br',
+    ra: '11202410457',
+    email: 'lucas.andrade@aluno.ufabc.edu.br',
     role: 'STUDENT',
   });
 
   const tokenStudent2 = signAuthToken({
     id: 'usr-student-02',
     name: 'Beatriz Silva',
-    ra: '20262089',
-    email: 'beatriz.silva@faculdade.edu.br',
+    ra: '11202308921',
+    email: 'beatriz.silva@aluno.ufabc.edu.br',
     role: 'STUDENT',
   });
 

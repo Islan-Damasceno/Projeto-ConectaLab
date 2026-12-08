@@ -16,8 +16,8 @@ if (mode === 'sign') {
     signAuthToken({
       id: 'usr-student-01',
       name: 'Lucas Andrade',
-      ra: '20261045',
-      email: 'lucas.andrade@faculdade.edu.br',
+      ra: '11202410457',
+      email: 'lucas.andrade@aluno.ufabc.edu.br',
       role: 'STUDENT',
     }),
   );

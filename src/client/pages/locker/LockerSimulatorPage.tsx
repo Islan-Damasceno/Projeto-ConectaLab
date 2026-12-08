@@ -21,7 +21,8 @@ import type {
  * - Exibir console de telemetria WebSocket no rodapé com latência em ms.
  */
 export function LockerSimulatorPage() {
-  const [lockerId] = React.useState('locker-bloco-b');
+  const [lockerId, setLockerId] = React.useState('locker-bloco-b');
+  const [resetting, setResetting] = React.useState(false);
   const [doors, setDoors] = React.useState<DoorWithItem[]>([]);
   const [audioEnabled, setAudioEnabled] = React.useState(false);
   const [logs, setLogs] = React.useState<string[]>([]);
@@ -85,6 +86,21 @@ export function LockerSimulatorPage() {
     setTimeout(() => void loadDoors(), 100);
   };
 
+  // Volta tudo ao início: todas as portas livres e trancadas, nenhuma locação (para o próximo visitante)
+  const handleResetDemo = async () => {
+    setResetting(true);
+    try {
+      await api.adminResetDemo();
+      setLogs([]);
+      appendLog('[DEMO] Demonstração recomeçada: todas as portas livres');
+      await loadDoors();
+    } catch (err) {
+      appendLog(`[ERRO] Não foi possível recomeçar: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setResetting(false);
+    }
+  };
+
   return (
     <main className="p-6 max-w-6xl mx-auto space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 p-4 rounded-xl border border-slate-800">
@@ -96,6 +112,33 @@ export function LockerSimulatorPage() {
             Status WebSocket: {isConnected ? '🟢 ONLINE (< 500ms)' : '🔴 OFFLINE'}
           </p>
         </div>
+        <div className="flex gap-2" role="tablist" aria-label="Armário">
+          {[
+            { id: 'locker-bloco-a', label: 'Bloco A' },
+            { id: 'locker-bloco-b', label: 'Bloco B' },
+          ].map((l) => (
+            <button
+              key={l.id}
+              role="tab"
+              aria-selected={lockerId === l.id}
+              onClick={() => setLockerId(l.id)}
+              className={`px-4 py-2 rounded-lg font-bold text-sm border ${
+                lockerId === l.id
+                  ? 'bg-slate-100 text-slate-950 border-slate-100'
+                  : 'border-slate-600 text-slate-300'
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={handleResetDemo}
+          disabled={resetting}
+          className="px-4 py-2 rounded-lg font-bold text-sm border border-slate-500 text-slate-100 hover:bg-slate-800 disabled:opacity-50"
+        >
+          {resetting ? 'Recomeçando…' : '↺ Recomeçar demo'}
+        </button>
         <button
           onClick={() => setAudioEnabled(unlockBrowserAudio())}
           className={`px-4 py-2 rounded-lg font-bold text-sm ${

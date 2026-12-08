@@ -31,7 +31,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   /**
    * POST /api/auth/quick-login
    *
-   * 1. Valida o domínio institucional (`@faculdade.edu.br` ou `@aluno.faculdade.edu.br`) e campos obrigatórios (`name`, `ra`) com limite de tamanho.
+   * 1. Valida o domínio institucional (`@aluno.ufabc.edu.br` ou `@ufabc.edu.br`) e campos obrigatórios (`name`, `ra`) com limite de tamanho.
    * 2. Expira reservas com TTL vencido antes de consultar locações ativas.
    * 3. Recusa contas ADMIN (403): o login rápido é só para alunos e não tem senha.
    * 4. Realiza Upsert atômico na tabela `users` preservando `id`, `role` e `created_at` quando já existente.
@@ -48,7 +48,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({
         error: 'INVALID_INSTITUTIONAL_EMAIL',
         message:
-          'Use seu e-mail institucional (@faculdade.edu.br ou @aluno.faculdade.edu.br) para acessar os armários do campus.',
+          'Use seu e-mail institucional da UFABC (@aluno.ufabc.edu.br) para acessar os armários do campus.',
       });
     }
 

@@ -24,15 +24,15 @@ describe('Dev 3 — Destravamento IoT, eventos de porta e painel admin (BE2-02..
   const lucas = signAuthToken({
     id: 'usr-student-01',
     name: 'Lucas Andrade',
-    ra: '20261045',
-    email: 'lucas.andrade@faculdade.edu.br',
+    ra: '11202410457',
+    email: 'lucas.andrade@aluno.ufabc.edu.br',
     role: 'STUDENT',
   });
   const beatriz = signAuthToken({
     id: 'usr-student-02',
     name: 'Beatriz Silva',
-    ra: '20262089',
-    email: 'beatriz.silva@faculdade.edu.br',
+    ra: '11202308921',
+    email: 'beatriz.silva@aluno.ufabc.edu.br',
     role: 'STUDENT',
   });
 

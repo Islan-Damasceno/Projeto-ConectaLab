@@ -9,9 +9,9 @@ DELETE FROM users;
 
 -- 1. Usuários Padrão para Demonstração Rápida
 INSERT INTO users (id, name, ra, email, role) VALUES
-('usr-student-01', 'Lucas Andrade', '20261045', 'lucas.andrade@faculdade.edu.br', 'STUDENT'),
-('usr-student-02', 'Beatriz Silva', '20262089', 'beatriz.silva@faculdade.edu.br', 'STUDENT'),
-('usr-admin-01',   'Mariana Costa (Admin)', 'ADM001', 'mariana.admin@faculdade.edu.br', 'ADMIN');
+('usr-student-01', 'Lucas Andrade', '11202410457', 'lucas.andrade@aluno.ufabc.edu.br', 'STUDENT'),
+('usr-student-02', 'Beatriz Silva', '11202308921', 'beatriz.silva@aluno.ufabc.edu.br', 'STUDENT'),
+('usr-admin-01',   'Mariana Costa (Admin)', 'ADM001', 'mariana.costa@ufabc.edu.br', 'ADMIN');
 
 -- 2. Armários Inteligentes por Bloco
 INSERT INTO lockers (id, code, name, building_location, is_online) VALUES

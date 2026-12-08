@@ -4,12 +4,12 @@ import type { ApiErrorResponse, User, UserRole } from '../../shared/types.js';
 import { db, getOrCreateLocalSecret } from './connection.js';
 
 /**
- * Domínios institucionais aceitos pelo ConectaLab (SPEC.md RF01 & ADT.md 4.2.1):
- * - @faculdade.edu.br
- * - @aluno.faculdade.edu.br
+ * Domínios institucionais aceitos pelo ConectaLab (RF01) — padrão da UFABC:
+ * - @aluno.ufabc.edu.br (alunos)
+ * - @ufabc.edu.br (professores e servidores)
  */
 export const INSTITUTIONAL_EMAIL_REGEX =
-  /^[a-zA-Z0-9._%+-]+@(?:aluno\.)?faculdade\.edu\.br$/i;
+  /^[a-zA-Z0-9._%+-]+@(?:aluno\.)?ufabc\.edu\.br$/i;
 
 const MAX_EMAIL_LENGTH = 254; // limite de endereço da RFC 5321
 
@@ -51,7 +51,7 @@ interface DbUserRow {
 }
 
 /**
- * Valida se o e-mail pertence ao domínio institucional da faculdade (RF01).
+ * Valida se o e-mail pertence ao domínio institucional da UFABC (RF01).
  */
 export function isValidInstitutionalEmail(email: string): boolean {
   if (typeof email !== 'string') return false;

@@ -38,13 +38,39 @@ import type {
  * - Para integrar com o Backend Real dos Devs 2 e 3, basta definir `USE_MOCK = false`
  *   ou executar `localStorage.setItem('CONECTALAB_USE_MOCK', 'false')`.
  */
-export const DEFAULT_USE_MOCK = true;
+/**
+ * Modo de teste (mock) por padrão só em desenvolvimento (`npm run dev:client`).
+ * No build da feira (`npm run start:demo`) o padrão é o backend real, para o celular
+ * do visitante e o simulador no projetor conversarem pelo servidor.
+ */
+export const DEFAULT_USE_MOCK = import.meta.env.DEV;
 
 const MOCK_STORAGE_KEY = 'CONECTALAB_MOCK_DB_V1';
 const MOCK_FLAG_KEY = 'CONECTALAB_USE_MOCK';
 const SESSION_USER_KEY = 'CONECTALAB_SESSION_USER';
 const SESSION_TOKEN_KEY = 'CONECTALAB_SESSION_TOKEN';
 export const MOCK_WS_CHANNEL_NAME = 'conectalab_mock_ws';
+
+/** Usuário logado (salvo no login) ou null. */
+export function getSessionUser(): { id: string; name: string; ra: string; email: string } | null {
+  try {
+    const raw = localStorage.getItem(SESSION_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A locação/reserva não existe mais (ex.: a demonstração foi recomeçada). */
+export function isNotFoundError(err: unknown): boolean {
+  return err instanceof Error && /não encontrad[ao]/i.test(err.message);
+}
+
+/** Encerra a sessão local do aluno. */
+export function logout(): void {
+  localStorage.removeItem(SESSION_TOKEN_KEY);
+  localStorage.removeItem(SESSION_USER_KEY);
+}
 
 export function isUsingMockApi(): boolean {
   const override = localStorage.getItem(MOCK_FLAG_KEY);
@@ -318,7 +344,20 @@ async function httpRequest<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
 
-  const data = await response.json();
+  const text = await response.text();
+  let data: { message?: string } = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = {};
+  }
+
+  // Sessão que não vale mais (ex.: a demo foi recomeçada e os alunos foram apagados): volta ao login
+  if (response.status === 401 && !path.startsWith('/api/auth/')) {
+    logout();
+    if (!window.location.pathname.startsWith('/app/login')) window.location.assign('/app/login');
+  }
+
   if (!response.ok) {
     throw new Error(data.message || `Erro HTTP ${response.status}`);
   }
@@ -346,11 +385,11 @@ export const api = {
 
     const emailLower = payload.email.trim().toLowerCase();
     if (
-      !emailLower.endsWith('@faculdade.edu.br') &&
-      !emailLower.endsWith('@aluno.faculdade.edu.br')
+      !emailLower.endsWith('@ufabc.edu.br') &&
+      !emailLower.endsWith('@aluno.ufabc.edu.br')
     ) {
       throw new Error(
-        'Use seu e-mail institucional (@faculdade.edu.br) para acessar os armários do campus.',
+        'Use seu e-mail institucional da UFABC (@aluno.ufabc.edu.br) para acessar os armários do campus.',
       );
     }
 
@@ -419,7 +458,7 @@ export const api = {
     const rawUser = localStorage.getItem(SESSION_USER_KEY);
     const user = rawUser
       ? (JSON.parse(rawUser) as { id: string; name: string; ra: string })
-      : { id: 'usr-student-01', name: 'Lucas Andrade', ra: '20261045' };
+      : { id: 'usr-student-01', name: 'Lucas Andrade', ra: '11202410457' };
 
     const unitPrice =
       payload.planType === 'HOURLY' ? door.item.hourlyPriceCents : door.item.dailyPriceCents;
@@ -838,6 +877,20 @@ export const api = {
     }
     const fresh = createInitialMockDatabase();
     saveMockDb(fresh);
+    // Avisa as outras abas (celular e simulador) para recarregarem as portas na hora
+    for (const door of fresh.doors) {
+      emitMockWsEvent('CATALOG_STOCK_UPDATED', {
+        lockerId: door.lockerId,
+        door: {
+          id: door.id,
+          doorNumber: door.doorNumber,
+          status: door.status,
+          lockState: door.lockState,
+          currentRentalId: null,
+          currentOccupantName: null,
+        },
+      });
+    }
     return {
       success: true,
       message: 'Estado Mock resetado para os seeds originais!',
